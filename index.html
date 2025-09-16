@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disparador WhatsApp - Evolution API</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #25D366;
+            --secondary: #128C7E;
+            --dark: #075E54;
+            --light: #DCF8C6;
+            --background: #f5f5f5;
+            --text: #333333;
+            --error: #ff3860;
+            --success: #23d160;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            color: var(--dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .logo {
+            color: var(--primary);
+            font-size: 2rem;
+        }
+        
+        .config-panel, .message-panel, .contacts-panel, .results-panel {
+            margin-bottom: 25px;
+        }
+        
+        h2 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.2);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .btn-test {
+            background-color: var(--secondary);
+            margin-right: 10px;
+        }
+        
+        .contact-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .contact-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .contact-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 5px;
+        }
+        
+        .results {
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .success {
+            background-color: #effaf3;
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+        
+        .error {
+            background-color: #fff5f7;
+            color: var(--error);
+            border-left: 4px solid var(--error);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(37, 211, 102, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .instructions {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .instructions h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .note {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .contact-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-whatsapp logo"></i> Disparador WhatsApp - Evolution API</h1>
+            <p>Interface para envio de mensagens através da API Evolution 1.8.2</p>
+        </header>
+        
+        <section class="config-panel">
+            <h2><i class="fas fa-cog"></i> Configuração da API</h2>
+            <div class="form-group">
+                <label for="apiUrl">URL da API Evolution:</label>
+                <input type="text" id="apiUrl" placeholder="http://localhost:8080" value="http://localhost:8080">
+            </div>
+            <div class="form-group">
+                <label for="apiKey">Chave da API (API Key):</label>
+                <input type="text" id="apiKey" placeholder="Sua chave de API">
+            </div>
+            <div class="form-group">
+                <label for="sessionName">Nome da Sessão:</label>
+                <input type="text" id="sessionName" placeholder="default" value="default">
+            </div>
+            <button id="testConnection" class="btn-test">
+                <i class="fas fa-plug"></i> Testar Conexão
+            </button>
+            <span id="connectionStatus"></span>
+        </section>
+        
+        <section class="message-panel">
+            <h2><i class="fas fa-envelope"></i> Mensagem</h2>
+            <div class="form-group">
+                <label for="messageText">Texto da Mensagem:</label>
+                <textarea id="messageText" placeholder="Digite sua mensagem aqui..."></textarea>
+            </div>
+        </section>
+        
+        <section class="contacts-panel">
+            <h2><i class="fas fa-users"></i> Contatos</h2>
+            <div class="form-group">
+                <label for="contacts">Lista de Números (formato internacional, um por linha):</label>
+                <textarea id="contacts" placeholder="5511999999999
+5511888888888
+5511777777777"></textarea>
+            </div>
+            <button id="addContacts">
+                <i class="fas fa-plus"></i> Adicionar Contatos
+            </button>
+            
+            <div id="contactList" class="contact-list"></div>
+            
+            <button id="selectAll">
+                <i class="fas fa-check-square"></i> Selecionar Todos
+            </button>
+            <button id="deselectAll">
+                <i class="fas fa-times-circle"></i> Desmarcar Todos
+            </button>
+        </section>
+        
+        <div class="form-group">
+            <button id="sendMessages" disabled>
+                <i class="fas fa-paper-plane"></i> Enviar Mensagens
+            </button>
+            <span id="sendingStatus"></span>
+        </div>
+        
+        <section class="results-panel">
+            <h2><i class="fas fa-history"></i> Resultados</h2>
+            <div id="results" class="results"></div>
+        </section>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Instruções de Uso</h3>
+            <ol>
+                <li>Preencha a URL da API Evolution (normalmente http://localhost:8080 ou seu endereço de servidor)</li>
+                <li>Informe a chave de API configurada no seu ambiente Evolution</li>
+                <li>Digite o nome da sessão que você configurou (padrão é "default")</li>
+                <li>Teste a conexão para verificar se a API está acessível</li>
+                <li>Digite a mensagem que deseja enviar</li>
+                <li>Adicione os números dos destinatários no formato internacional (ex: 5511999999999)</li>
+                <li>Selecione os contatos para enviar e clique em "Enviar Mensagens"</li>
+            </ol>
+            <p><strong>Nota:</strong> Certifique-se de que sua API Evolution está rodando e acessível a partir deste site.</p>
+        </div>
+        
+        <div class="note">
+            <h4><i class="fas fa-exclamation-triangle"></i> Importante</h4>
+            <p>Esta interface precisa que a API Evolution esteja configurada com CORS para permitir requisições a partir do domínio onde está hospedada. Se encontrar problemas de CORS, configure sua API Evolution com <code>CORS_ORIGIN=*</code> ou o domínio do seu GitHub Pages.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos da interface
+            const apiUrlInput = document.getElementById('apiUrl');
+            const apiKeyInput = document.getElementById('apiKey');
+            const sessionNameInput = document.getElementById('sessionName');
+            const messageTextInput = document.getElementById('messageText');
+            const contactsInput = document.getElementById('contacts');
+            const testConnectionBtn = document.getElementById('testConnection');
+            const connectionStatus = document.getElementById('connectionStatus');
+            const addContactsBtn = document.getElementById('addContacts');
+            const contactList = document.getElementById('contactList');
+            const selectAllBtn = document.getElementById('selectAll');
+            const deselectAllBtn = document.getElementById('deselectAll');
+            const sendMessagesBtn = document.getElementById('sendMessages');
+            const sendingStatus = document.getElementById('sendingStatus');
+            const resultsContainer = document.getElementById('results');
+            
+            let contacts = [];
+            let selectedContacts = [];
+            
+            // Testar conexão com a API
+            testConnectionBtn.addEventListener('click', testConnection);
+            
+            // Adicionar contatos
+            addContactsBtn.addEventListener('click', addContacts);
+            
+            // Selecionar/Deselecionar todos
+            selectAllBtn.addEventListener('click', selectAllContacts);
+            deselectAllBtn.addEventListener('click', deselectAllContacts);
+            
+            // Enviar mensagens
+            sendMessagesBtn.addEventListener('click', sendMessages);
+            
+            // Função para testar conexão com a API
+            async function testConnection() {
+                const apiUrl = apiUrlInput.value.trim();
+                const apiKey = apiKeyInput.value.trim();
+                const sessionName = sessionNameInput.value.trim();
+                
+                if (!apiUrl || !apiKey || !sessionName) {
+                    showConnectionStatus('Por favor, preencha todos os campos de configuração.', 'error');
+                    return;
+                }
+                
+                showConnectionStatus('Testando conexão...', 'loading');
+                
+                try {
+                    const response = await fetch(`${apiUrl}/session/status/${sessionName}`, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${apiKey}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        showConnectionStatus(`Conexão bem-sucedida! Status: ${data.status}`, 'success');
+                        sendMessagesBtn.disabled = false;
+                    } else {
+                        showConnectionStatus('Falha na conexão. Verifique a URL e a chave da API.', 'error');
+                    }
+                } catch (error) {
+                    showConnectionStatus(`Erro: ${error.message}`, 'error');
+                }
+            }
+            
+            // Função para mostrar status da conexão
+            function showConnectionStatus(message, status) {
+                connectionStatus.textContent = message;
+                connectionStatus.className = '';
+                
+                if (status === 'loading') {
+                    const loadingEl = document.createElement('span');
+                    loadingEl.className = 'loading';
+                    connectionStatus.appendChild(loadingEl);
+                    connectionStatus.appendChild(document.createTextNode(' ' + message));
+                } else if (status === 'success') {
+                    connectionStatus.classList.add('success');
+                } else if (status === 'error') {
+                    connectionStatus.classList.add('error');
+                }
+            }
+            
+            // Função para adicionar contatos
+            function addContacts() {
+                const contactsText = contactsInput.value.trim();
+                
+                if (!contactsText) {
+                    alert('Por favor, digite pelo menos um número de telefone.');
+                    return;
+                }
+                
+                const numbers = contactsText.split('\n')
+                    .map(num => num.trim().replace(/\D/g, '')) // Remove não-dígitos
+                    .filter(num => num.length > 5);
+                
+                if (numbers.length === 0) {
+                    alert('Nenhum número válido encontrado. Use o formato internacional (ex: 5511999999999).');
+                    return;
+                }
+                
+                // Adicionar números à lista
+                numbers.forEach(number => {
+                    if (!contacts.includes(number)) {
+                        contacts.push(number);
+                    }
+                });
+                
+                renderContactList();
+                contactsInput.value = '';
+            }
+            
+            // Função para renderizar a lista de contatos
+            function renderContactList() {
+                contactList.innerHTML = '';
+                
+                contacts.forEach(contact => {
+                    const contactItem = document.createElement('div');
+                    contactItem.className = 'contact-item';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = contact;
+                    checkbox.checked = selectedContacts.includes(contact);
+                    checkbox.addEventListener('change', toggleContact);
+                    
+                    const label = document.createElement('label');
+                    label.textContent = contact;
+                    
+                    const removeBtn = document.createElement('button');
+                    removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    removeBtn.addEventListener('click', () => removeContact(contact));
+                    
+                    contactItem.appendChild(checkbox);
+                    contactItem.appendChild(label);
+                    contactItem.appendChild(removeBtn);
+                    
+                    contactList.appendChild(contactItem);
+                });
+            }
+            
+            // Função para alternar seleção de contato
+            function toggleContact(e) {
+                const contact = e.target.value;
+                
+                if (e.target.checked) {
+                    if (!selectedContacts.includes(contact)) {
+                        selectedContacts.push(contact);
+                    }
+                } else {
+                    selectedContacts = selectedContacts.filter(c => c !== contact);
+                }
+            }
+            
+            // Função para remover contato
+            function removeContact(contact) {
+                contacts = contacts.filter(c => c !== contact);
+                selectedContacts = selectedContacts.filter(c => c !== contact);
+                renderContactList();
+            }
+            
+            // Função para selecionar todos os contatos
+            function selectAllContacts() {
+                selectedContacts = [...contacts];
+                renderContactList();
+            }
+            
+            // Função para deselecionar todos os contatos
+            function deselectAllContacts() {
+                selectedContacts = [];
+                renderContactList();
+            }
+            
+            // Função para enviar mensagens
+            async function sendMessages() {
+                const apiUrl = apiUrlInput.value.trim();
+                const apiKey = apiKeyInput.value.trim();
+                const sessionName = sessionNameInput.value.trim();
+                const messageText = messageTextInput.value.trim();
+                
+                if (selectedContacts.length === 0) {
+                    alert('Selecione pelo menos um contato para enviar a mensagem.');
+                    return;
+                }
+                
+                if (!messageText) {
+                    alert('Digite uma mensagem para enviar.');
+                    return;
+                }
+                
+                sendMessagesBtn.disabled = true;
+                sendingStatus.textContent = `Enviando ${selectedContacts.length} mensagem(s)...`;
+                
+                resultsContainer.innerHTML = '';
+                
+                let successCount = 0;
+                let errorCount = 0;
+                
+                // Enviar mensagens para cada contato selecionado
+                for (const contact of selectedContacts) {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    resultItem.innerHTML = `<span class="loading"></span> Enviando para ${contact}...`;
+                    resultsContainer.appendChild(resultItem);
+                    
+                    try {
+                        const response = await fetch(`${apiUrl}/message/sendText/${sessionName}`, {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bearer ${apiKey}`,
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                number: `${contact}@c.us`,
+                                text: messageText
+                            })
+                        });
+                        
+                        if (response.ok) {
+                            const data = await response.json();
+                            resultItem.className = 'result-item success';
+                            resultItem.innerHTML = `<i class="fas fa-check-circle"></i> Mensagem enviada para ${contact} (ID: ${data.key.id})`;
+                            successCount++;
+                        } else {
+                            const error = await response.text();
+                            resultItem.className = 'result-item error';
+                            resultItem.innerHTML = `<i class="fas fa-exclamation-circle"></i> Erro ao enviar para ${contact}: ${error}`;
+                            errorCount++;
+                        }
+                    } catch (error) {
+                        resultItem.className = 'result-item error';
+                        resultItem.innerHTML = `<i class="fas fa-exclamation-circle"></i> Erro ao enviar para ${contact}: ${error.message}`;
+                        errorCount++;
+                    }
+                    
+                    // Rolagem automática para o último resultado
+                    resultItem.scrollIntoView({ behavior: 'smooth' });
+                }
+                
+                sendingStatus.textContent = `Concluído: ${successCount} enviadas, ${errorCount} falhas.`;
+                sendMessagesBtn.disabled = false;
+                
+                // Adicionar resumo final
+                const summaryItem = document.createElement('div');
+                summaryItem.className = successCount > errorCount ? 'result-item success' : 'result-item error';
+                summaryItem.innerHTML = `<i class="fas ${successCount > errorCount ? 'fa-check' : 'fa-exclamation'}-circle"></i> 
+                                        Resumo: ${successCount} mensagem(s) enviada(s) com sucesso, ${errorCount} falha(s).`;
+                resultsContainer.appendChild(summaryItem);
+            }
+        });
+    </script>
+</body>
+</html>
